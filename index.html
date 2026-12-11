@@ -1,33 +1,31 @@
 
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Htmlxt - Online Code Editor</title>
+<title>Htmlxt V2</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
     background: #101827;
     color: white;
-    font-family: Tahoma, Arial, sans-serif;
+    font-family: Arial, sans-serif;
 }
 
 header {
     background: #17243a;
-    padding: 18px;
+    padding: 16px;
     text-align: center;
     border-bottom: 2px solid #2878ff;
 }
 
 header h1 {
-    margin: 0;
     color: #55a5ff;
+    margin: 0;
 }
 
 header p {
@@ -36,9 +34,19 @@ header p {
 }
 
 .container {
-    padding: 15px;
-    max-width: 1200px;
+    max-width: 1100px;
     margin: auto;
+    padding: 15px;
+}
+
+input, select {
+    background: #080e19;
+    color: white;
+    border: 1px solid #33445e;
+    border-radius: 7px;
+    padding: 11px;
+    width: 100%;
+    margin-bottom: 10px;
 }
 
 .editor {
@@ -47,63 +55,76 @@ header p {
 
 .editor h3 {
     color: #62aaff;
-    margin-bottom: 8px;
+}
+
+.codebox {
+    display: flex;
+    background: #080e19;
+    border: 1px solid #33445e;
+    border-radius: 8px;
+    overflow: hidden;
+    direction: ltr;
+}
+
+.lines {
+    width: 38px;
+    flex-shrink: 0;
+    padding: 12px 7px;
+    color: #64748b;
+    background: #131e30;
+    text-align: right;
+    font: 13px/21px monospace;
+    white-space: pre;
+    overflow: hidden;
+    user-select: none;
 }
 
 textarea {
     width: 100%;
-    min-height: 170px;
-    background: #080e19;
+    min-height: 180px;
+    padding: 12px;
+    border: none;
+    outline: none;
+    resize: vertical;
+    background: transparent;
     color: #8dffb0;
-    border: 1px solid #33445e;
-    border-radius: 8px;
-    padding: 14px;
-    font-family: monospace;
-    font-size: 14px;
+    font: 13px/21px monospace;
     direction: ltr;
     text-align: left;
-    resize: vertical;
-    outline: none;
-}
-
-textarea:focus {
-    border-color: #3994ff;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 2;
 }
 
 .buttons {
     display: flex;
-    gap: 10px;
     flex-wrap: wrap;
-    margin: 20px 0;
+    gap: 8px;
+    margin: 18px 0;
 }
 
 button {
-    padding: 12px 20px;
     border: none;
-    border-radius: 8px;
-    font-size: 14px;
+    border-radius: 7px;
+    padding: 12px 15px;
     cursor: pointer;
     font-weight: bold;
-}
-
-.run {
-    background: #1677ff;
-    color: white;
-}
-
-.clear {
-    background: #e04747;
-    color: white;
-}
-
-.reset {
     background: #34445e;
     color: white;
 }
 
+button:active {
+    opacity: .7;
+}
+
+.run { background: #1677ff; }
+.save { background: #16834a; }
+.download { background: #7651c9; }
+.clear { background: #c43e48; }
+
 .preview-title {
-    margin: 20px 0 10px;
     color: #62aaff;
+    margin-top: 25px;
 }
 
 iframe {
@@ -114,11 +135,22 @@ iframe {
     border-radius: 8px;
 }
 
+.status {
+    color: #8dffb0;
+    font-size: 13px;
+    min-height: 20px;
+}
+
 footer {
     text-align: center;
     color: #8292aa;
     padding: 25px;
-    font-size: 12px;
+}
+
+@media(max-width: 500px) {
+    .container { padding: 10px; }
+    button { flex: 1 1 42%; }
+    textarea { min-height: 160px; }
 }
 </style>
 </head>
@@ -126,22 +158,43 @@ footer {
 <body>
 
 <header>
-    <h1>Htmlxt</h1>
-    <p>Online HTML CSS JavaScript Editor</p>
+    <h1>Htmlxt V2</h1>
+    <p>Professional Online Code Editor</p>
 </header>
 
 <div class="container">
 
+    <input id="projectName" placeholder="Project name">
+
+    <div class="buttons">
+        <button class="save" onclick="saveProject()">Save Project</button>
+        <button onclick="downloadProject()">Backup Project</button>
+        <button onclick="document.getElementById('fileInput').click()">Open Project</button>
+        <button class="download" onclick="downloadHTML()">Download HTML</button>
+        <button onclick="showProjects()">My Projects</button>
+    </div>
+
+    <input type="file" id="fileInput" accept=".json" hidden>
+
+    <select id="projectList" onchange="loadSelectedProject()">
+        <option value="">Select Saved Project</option>
+    </select>
+
     <div class="editor">
         <h3>HTML</h3>
-        <textarea id="htmlCode" spellcheck="false"><h1>Hello Htmlxt!</h1>
-<p>Welcome to your online code editor.</p>
-<button onclick="alert('Htmlxt is working!')">Test Button</button></textarea>
+        <div class="codebox">
+            <div class="lines" id="htmlLines">1</div>
+            <textarea id="htmlCode" spellcheck="false"><h1>Hello Htmlxt!</h1>
+<p>Welcome to Htmlxt V2.</p>
+<button onclick="alert('Working!')">Test Button</button></textarea>
+        </div>
     </div>
 
     <div class="editor">
         <h3>CSS</h3>
-        <textarea id="cssCode" spellcheck="false">body {
+        <div class="codebox">
+            <div class="lines" id="cssLines">1</div>
+            <textarea id="cssCode" spellcheck="false">body {
     font-family: Arial;
     text-align: center;
     padding: 30px;
@@ -150,52 +203,94 @@ footer {
 
 h1 {
     color: #1677ff;
-}
-
-button {
-    padding: 12px 20px;
-    background: #1677ff;
-    color: white;
-    border: none;
-    border-radius: 8px;
 }</textarea>
+        </div>
     </div>
 
     <div class="editor">
         <h3>JavaScript</h3>
-        <textarea id="jsCode" spellcheck="false">console.log("Htmlxt is ready!");</textarea>
+        <div class="codebox">
+            <div class="lines" id="jsLines">1</div>
+            <textarea id="jsCode" spellcheck="false">console.log("Htmlxt V2 is ready!");</textarea>
+        </div>
     </div>
 
     <div class="buttons">
-        <button class="run" onclick="runCode()">▶ اجرای کد</button>
-        <button class="clear" onclick="clearCode()">پاک کردن</button>
-        <button class="reset" onclick="resetCode()">بازنشانی</button>
+        <button class="run" onclick="runCode()">Run Code</button>
+        <button class="clear" onclick="clearCode()">Clear Code</button>
+        <button onclick="resetCode()">Reset</button>
     </div>
 
-    <h3 class="preview-title">پیش نمایش خروجی</h3>
+    <p class="status" id="status"></p>
 
+    <h3 class="preview-title">Live Preview</h3>
     <iframe id="preview" sandbox="allow-scripts"></iframe>
 
 </div>
 
 <footer>
-    Htmlxt Online Editor | Version 1.0
+    Htmlxt V2 | Online Code Editor
 </footer>
 
 <script>
-const htmlEditor = document.getElementById("htmlCode");
-const cssEditor = document.getElementById("cssCode");
-const jsEditor = document.getElementById("jsCode");
-const preview = document.getElementById("preview");
+const htmlCode = document.getElementById("htmlCode");
+const cssCode = document.getElementById("cssCode");
+const jsCode = document.getElementById("jsCode");
 
-const originalHTML = htmlEditor.value;
-const originalCSS = cssEditor.value;
-const originalJS = jsEditor.value;
+const editors = [
+    [htmlCode, "htmlLines"],
+    [cssCode, "cssLines"],
+    [jsCode, "jsLines"]
+];
+
+const defaults = {
+    html: htmlCode.value,
+    css: cssCode.value,
+    js: jsCode.value
+};
+
+function updateLines(editor, lineElement) {
+    const count = editor.value.split("\n").length;
+    document.getElementById(lineElement).textContent =
+        Array.from({length: count}, (_, i) => i + 1).join("\n");
+}
+
+editors.forEach(([editor, lineElement]) => {
+    editor.addEventListener("input", () => {
+        updateLines(editor, lineElement);
+    });
+
+    editor.addEventListener("scroll", () => {
+        document.getElementById(lineElement).scrollTop = editor.scrollTop;
+    });
+
+    updateLines(editor, lineElement);
+});
+
+function getProject() {
+    return {
+        html: htmlCode.value,
+        css: cssCode.value,
+        js: jsCode.value
+    };
+}
+
+function setProject(project) {
+    htmlCode.value = project.html || "";
+    cssCode.value = project.css || "";
+    jsCode.value = project.js || "";
+
+    editors.forEach(([editor, lineElement]) => {
+        updateLines(editor, lineElement);
+    });
+
+    runCode();
+}
 
 function runCode() {
-    const html = htmlEditor.value;
-    const css = cssEditor.value;
-    const js = jsEditor.value;
+    const html = htmlCode.value;
+    const css = cssCode.value;
+    const js = jsCode.value.replace(/<\/script/gi, "<\\/script");
 
     const output = `<!DOCTYPE html>
 <html>
@@ -205,29 +300,165 @@ function runCode() {
 </head>
 <body>
 ${html}
-<script>
-${js.replace(/<\/script/gi, "<\\/script")}
-<\/script>
+<script>${js}<\/script>
 </body>
 </html>`;
 
-    preview.srcdoc = output;
+    document.getElementById("preview").srcdoc = output;
 }
 
 function clearCode() {
-    htmlEditor.value = "";
-    cssEditor.value = "";
-    jsEditor.value = "";
-    preview.srcdoc = "";
+    htmlCode.value = "";
+    cssCode.value = "";
+    jsCode.value = "";
+
+    editors.forEach(([editor, lineElement]) => {
+        updateLines(editor, lineElement);
+    });
+
+    document.getElementById("preview").srcdoc = "";
+    setStatus("Editor cleared.");
 }
 
 function resetCode() {
-    htmlEditor.value = originalHTML;
-    cssEditor.value = originalCSS;
-    jsEditor.value = originalJS;
-    runCode();
+    setProject(defaults);
+    setStatus("Editor reset.");
 }
 
+function setStatus(message) {
+    document.getElementById("status").textContent = message;
+}
+
+function getSavedProjects() {
+    try {
+        return JSON.parse(localStorage.getItem("htmlxt_projects") || "{}");
+    } catch {
+        return {};
+    }
+}
+
+function saveProject() {
+    const name = document.getElementById("projectName").value.trim();
+
+    if (!name) {
+        setStatus("Enter a project name first.");
+        return;
+    }
+
+    try {
+        const projects = getSavedProjects();
+        projects[name] = getProject();
+
+        localStorage.setItem("htmlxt_projects", JSON.stringify(projects));
+
+        showProjects();
+        setStatus("Project saved in browser.");
+    } catch {
+        setStatus("Storage unavailable or full. Download a backup.");
+    }
+}
+
+function showProjects() {
+    const projects = getSavedProjects();
+    const list = document.getElementById("projectList");
+
+    list.innerHTML = '<option value="">Select Saved Project</option>';
+
+    Object.keys(projects).forEach(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        list.appendChild(option);
+    });
+}
+
+function loadSelectedProject() {
+    const name = document.getElementById("projectList").value;
+    const projects = getSavedProjects();
+
+    if (!name || !projects[name]) return;
+
+    setProject(projects[name]);
+    document.getElementById("projectName").value = name;
+    setStatus("Project loaded.");
+}
+
+function downloadFile(content, filename, type) {
+    const blob = new Blob([content], {type});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadProject() {
+    const name = document.getElementById("projectName").value.trim() || "htmlxt-project";
+    const data = JSON.stringify(getProject(), null, 2);
+
+    downloadFile(data, name + ".json", "application/json");
+    setStatus("Project backup downloaded.");
+}
+
+function downloadHTML() {
+    const html = htmlCode.value;
+    const css = cssCode.value;
+    const js = jsCode.value.replace(/<\/script/gi, "<\\/script");
+
+    const documentContent = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>${css}</style>
+</head>
+<body>
+${html}
+<script>${js}<\/script>
+</body>
+</html>`;
+
+    const name = document.getElementById("projectName").value.trim() || "htmlxt";
+    downloadFile(documentContent, name + ".html", "text/html");
+    setStatus("HTML file downloaded.");
+}
+
+document.getElementById("fileInput").addEventListener("change", event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+        try {
+            const project = JSON.parse(reader.result);
+
+            if (!project || typeof project !== "object" ||
+                typeof project.html !== "string" ||
+                typeof project.css !== "string" ||
+                typeof project.js !== "string") {
+                throw new Error("Invalid project");
+            }
+
+            setProject(project);
+            document.getElementById("projectName").value =
+                file.name.replace(/\.json$/i, "");
+
+            setStatus("Project opened successfully.");
+        } catch {
+            setStatus("Invalid project file.");
+        }
+
+        event.target.value = "";
+    };
+
+    reader.readAsText(file);
+});
+
+showProjects();
 runCode();
 </script>
 
