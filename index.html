@@ -1,466 +1,113 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Htmlxt V2</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HtmlXt AI — Version 3</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    background: #101827;
-    color: white;
-    font-family: Arial, sans-serif;
-}
-
-header {
-    background: #17243a;
-    padding: 16px;
-    text-align: center;
-    border-bottom: 2px solid #2878ff;
-}
-
-header h1 {
-    color: #55a5ff;
-    margin: 0;
-}
-
-header p {
-    color: #b8c5d8;
-    font-size: 13px;
-}
-
-.container {
-    max-width: 1100px;
-    margin: auto;
-    padding: 15px;
-}
-
-input, select {
-    background: #080e19;
-    color: white;
-    border: 1px solid #33445e;
-    border-radius: 7px;
-    padding: 11px;
-    width: 100%;
-    margin-bottom: 10px;
-}
-
-.editor {
-    margin-bottom: 18px;
-}
-
-.editor h3 {
-    color: #62aaff;
-}
-
-.codebox {
-    display: flex;
-    background: #080e19;
-    border: 1px solid #33445e;
-    border-radius: 8px;
-    overflow: hidden;
-    direction: ltr;
-}
-
-.lines {
-    width: 38px;
-    flex-shrink: 0;
-    padding: 12px 7px;
-    color: #64748b;
-    background: #131e30;
-    text-align: right;
-    font: 13px/21px monospace;
-    white-space: pre;
-    overflow: hidden;
-    user-select: none;
-}
-
-textarea {
-    width: 100%;
-    min-height: 180px;
-    padding: 12px;
-    border: none;
-    outline: none;
-    resize: vertical;
-    background: transparent;
-    color: #8dffb0;
-    font: 13px/21px monospace;
-    direction: ltr;
-    text-align: left;
-    white-space: pre;
-    overflow: auto;
-    tab-size: 2;
-}
-
-.buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 18px 0;
-}
-
-button {
-    border: none;
-    border-radius: 7px;
-    padding: 12px 15px;
-    cursor: pointer;
-    font-weight: bold;
-    background: #34445e;
-    color: white;
-}
-
-button:active {
-    opacity: .7;
-}
-
-.run { background: #1677ff; }
-.save { background: #16834a; }
-.download { background: #7651c9; }
-.clear { background: #c43e48; }
-
-.preview-title {
-    color: #62aaff;
-    margin-top: 25px;
-}
-
-iframe {
-    width: 100%;
-    height: 350px;
-    background: white;
-    border: 2px solid #33445e;
-    border-radius: 8px;
-}
-
-.status {
-    color: #8dffb0;
-    font-size: 13px;
-    min-height: 20px;
-}
-
-footer {
-    text-align: center;
-    color: #8292aa;
-    padding: 25px;
-}
-
-@media(max-width: 500px) {
-    .container { padding: 10px; }
-    button { flex: 1 1 42%; }
-    textarea { min-height: 160px; }
-}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--line:#26334d;--text:#edf2ff;--muted:#9aa9c4;--accent:#7c9cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}header small{color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:18px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+h2{font-size:16px;margin:0 0 12px}
+textarea{width:100%;background:#080e1c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical;font:14px/1.7 ui-monospace,monospace}
+#prompt{min-height:105px;font-family:system-ui,sans-serif}#code{min-height:310px;direction:ltr;text-align:left}
+button{border:0;border-radius:9px;background:var(--accent);color:#071024;font-weight:700;padding:10px 15px;cursor:pointer}
+button.secondary{background:#263653;color:var(--text)}button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#reply{white-space:pre-wrap;line-height:1.8;color:#dce6ff;min-height:55px}
+iframe{width:100%;height:260px;background:white;border:1px solid var(--line);border-radius:10px}
+.status{color:var(--muted);font-size:13px;margin-top:8px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
-
 <header>
-    <h1>Htmlxt V2</h1>
-    <p>Professional Online Code Editor</p>
+  <div><h1>HtmlXt AI</h1><small>نسخه ۳ — دستیار هوشمند کدنویسی</small></div>
+  <small>Gemini API از طریق Cloudflare Worker</small>
 </header>
-
-<div class="container">
-
-    <input id="projectName" placeholder="Project name">
-
-    <div class="buttons">
-        <button class="save" onclick="saveProject()">Save Project</button>
-        <button onclick="downloadProject()">Backup Project</button>
-        <button onclick="document.getElementById('fileInput').click()">Open Project</button>
-        <button class="download" onclick="downloadHTML()">Download HTML</button>
-        <button onclick="showProjects()">My Projects</button>
+<main>
+  <section class="panel">
+    <h2>گفت‌وگو با هوش مصنوعی</h2>
+    <textarea id="prompt" placeholder="مثلاً: یک صفحه معرفی محصول با HTML و CSS بساز..."></textarea>
+    <div class="actions">
+      <button id="send">ارسال به Gemini</button>
+      <button class="secondary" id="clearChat">پاک‌کردن پاسخ</button>
     </div>
-
-    <input type="file" id="fileInput" accept=".json" hidden>
-
-    <select id="projectList" onchange="loadSelectedProject()">
-        <option value="">Select Saved Project</option>
-    </select>
-
-    <div class="editor">
-        <h3>HTML</h3>
-        <div class="codebox">
-            <div class="lines" id="htmlLines">1</div>
-            <textarea id="htmlCode" spellcheck="false"><h1>Hello Htmlxt!</h1>
-<p>Welcome to Htmlxt V2.</p>
-<button onclick="alert('Working!')">Test Button</button></textarea>
-        </div>
+    <div class="status" id="status">آماده</div>
+    <hr style="border-color:var(--line);margin:14px 0">
+    <div id="reply">پاسخ هوش مصنوعی اینجا نمایش داده می‌شود.</div>
+    <div class="actions"><button class="secondary" id="useCode">انتقال کد پاسخ به ویرایشگر</button></div>
+  </section>
+  <section class="panel">
+    <h2>ویرایشگر HTML</h2>
+    <textarea id="code" spellcheck="false" placeholder="کد HTML خود را اینجا بنویسید..."></textarea>
+    <div class="actions">
+      <button id="run">اجرای کد</button>
+      <button class="secondary" id="download">دانلود فایل HTML</button>
+      <button class="secondary" id="clearCode">پاک‌کردن کد</button>
     </div>
-
-    <div class="editor">
-        <h3>CSS</h3>
-        <div class="codebox">
-            <div class="lines" id="cssLines">1</div>
-            <textarea id="cssCode" spellcheck="false">body {
-    font-family: Arial;
-    text-align: center;
-    padding: 30px;
-    background: #f0f5ff;
-}
-
-h1 {
-    color: #1677ff;
-}</textarea>
-        </div>
-    </div>
-
-    <div class="editor">
-        <h3>JavaScript</h3>
-        <div class="codebox">
-            <div class="lines" id="jsLines">1</div>
-            <textarea id="jsCode" spellcheck="false">console.log("Htmlxt V2 is ready!");</textarea>
-        </div>
-    </div>
-
-    <div class="buttons">
-        <button class="run" onclick="runCode()">Run Code</button>
-        <button class="clear" onclick="clearCode()">Clear Code</button>
-        <button onclick="resetCode()">Reset</button>
-    </div>
-
-    <p class="status" id="status"></p>
-
-    <h3 class="preview-title">Live Preview</h3>
+    <p class="status">پیش‌نمایش در کادر زیر اجرا می‌شود.</p>
     <iframe id="preview" sandbox="allow-scripts"></iframe>
-
-</div>
-
-<footer>
-    Htmlxt V2 | Online Code Editor
-</footer>
-
+  </section>
+</main>
 <script>
-const htmlCode = document.getElementById("htmlCode");
-const cssCode = document.getElementById("cssCode");
-const jsCode = document.getElementById("jsCode");
+"use strict";
+const WORKER_URL = "https://htmlxt-gemini.anjoman-8aj-631.workers.dev";
+const $ = id => document.getElementById(id);
+let lastAnswer = "";
 
-const editors = [
-    [htmlCode, "htmlLines"],
-    [cssCode, "cssLines"],
-    [jsCode, "jsLines"]
-];
-
-const defaults = {
-    html: htmlCode.value,
-    css: cssCode.value,
-    js: jsCode.value
-};
-
-function updateLines(editor, lineElement) {
-    const count = editor.value.split("\n").length;
-    document.getElementById(lineElement).textContent =
-        Array.from({length: count}, (_, i) => i + 1).join("\n");
+function extractCode(text) {
+  const match = text.match(/```(?:html)?\s*([\s\S]*?)```/i);
+  return match ? match[1].trim() : text.trim();
 }
 
-editors.forEach(([editor, lineElement]) => {
-    editor.addEventListener("input", () => {
-        updateLines(editor, lineElement);
+$("send").addEventListener("click", async () => {
+  const prompt = $("prompt").value.trim();
+  if (!prompt) { $("status").textContent = "ابتدا درخواست خود را بنویسید."; return; }
+  $("send").disabled = true;
+  $("status").textContent = "در حال دریافت پاسخ از Gemini...";
+  $("reply").textContent = "";
+  try {
+    const response = await fetch(WORKER_URL + "/chat", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({message: prompt})
     });
-
-    editor.addEventListener("scroll", () => {
-        document.getElementById(lineElement).scrollTop = editor.scrollTop;
-    });
-
-    updateLines(editor, lineElement);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Request failed");
+    lastAnswer = data.reply || "";
+    $("reply").textContent = lastAnswer || "پاسخی دریافت نشد.";
+    $("status").textContent = "پاسخ دریافت شد.";
+  } catch (error) {
+    $("status").textContent = "خطا در اتصال: " + error.message;
+  } finally {
+    $("send").disabled = false;
+  }
 });
 
-function getProject() {
-    return {
-        html: htmlCode.value,
-        css: cssCode.value,
-        js: jsCode.value
-    };
-}
-
-function setProject(project) {
-    htmlCode.value = project.html || "";
-    cssCode.value = project.css || "";
-    jsCode.value = project.js || "";
-
-    editors.forEach(([editor, lineElement]) => {
-        updateLines(editor, lineElement);
-    });
-
-    runCode();
-}
-
-function runCode() {
-    const html = htmlCode.value;
-    const css = cssCode.value;
-    const js = jsCode.value.replace(/<\/script/gi, "<\\/script");
-
-    const output = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<style>${css}</style>
-</head>
-<body>
-${html}
-<script>${js}<\/script>
-</body>
-</html>`;
-
-    document.getElementById("preview").srcdoc = output;
-}
-
-function clearCode() {
-    htmlCode.value = "";
-    cssCode.value = "";
-    jsCode.value = "";
-
-    editors.forEach(([editor, lineElement]) => {
-        updateLines(editor, lineElement);
-    });
-
-    document.getElementById("preview").srcdoc = "";
-    setStatus("Editor cleared.");
-}
-
-function resetCode() {
-    setProject(defaults);
-    setStatus("Editor reset.");
-}
-
-function setStatus(message) {
-    document.getElementById("status").textContent = message;
-}
-
-function getSavedProjects() {
-    try {
-        return JSON.parse(localStorage.getItem("htmlxt_projects") || "{}");
-    } catch {
-        return {};
-    }
-}
-
-function saveProject() {
-    const name = document.getElementById("projectName").value.trim();
-
-    if (!name) {
-        setStatus("Enter a project name first.");
-        return;
-    }
-
-    try {
-        const projects = getSavedProjects();
-        projects[name] = getProject();
-
-        localStorage.setItem("htmlxt_projects", JSON.stringify(projects));
-
-        showProjects();
-        setStatus("Project saved in browser.");
-    } catch {
-        setStatus("Storage unavailable or full. Download a backup.");
-    }
-}
-
-function showProjects() {
-    const projects = getSavedProjects();
-    const list = document.getElementById("projectList");
-
-    list.innerHTML = '<option value="">Select Saved Project</option>';
-
-    Object.keys(projects).forEach(name => {
-        const option = document.createElement("option");
-        option.value = name;
-        option.textContent = name;
-        list.appendChild(option);
-    });
-}
-
-function loadSelectedProject() {
-    const name = document.getElementById("projectList").value;
-    const projects = getSavedProjects();
-
-    if (!name || !projects[name]) return;
-
-    setProject(projects[name]);
-    document.getElementById("projectName").value = name;
-    setStatus("Project loaded.");
-}
-
-function downloadFile(content, filename, type) {
-    const blob = new Blob([content], {type});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = filename;
-    link.click();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function downloadProject() {
-    const name = document.getElementById("projectName").value.trim() || "htmlxt-project";
-    const data = JSON.stringify(getProject(), null, 2);
-
-    downloadFile(data, name + ".json", "application/json");
-    setStatus("Project backup downloaded.");
-}
-
-function downloadHTML() {
-    const html = htmlCode.value;
-    const css = cssCode.value;
-    const js = jsCode.value.replace(/<\/script/gi, "<\\/script");
-
-    const documentContent = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style>${css}</style>
-</head>
-<body>
-${html}
-<script>${js}<\/script>
-</body>
-</html>`;
-
-    const name = document.getElementById("projectName").value.trim() || "htmlxt";
-    downloadFile(documentContent, name + ".html", "text/html");
-    setStatus("HTML file downloaded.");
-}
-
-document.getElementById("fileInput").addEventListener("change", event => {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-        try {
-            const project = JSON.parse(reader.result);
-
-            if (!project || typeof project !== "object" ||
-                typeof project.html !== "string" ||
-                typeof project.css !== "string" ||
-                typeof project.js !== "string") {
-                throw new Error("Invalid project");
-            }
-
-            setProject(project);
-            document.getElementById("projectName").value =
-                file.name.replace(/\.json$/i, "");
-
-            setStatus("Project opened successfully.");
-        } catch {
-            setStatus("Invalid project file.");
-        }
-
-        event.target.value = "";
-    };
-
-    reader.readAsText(file);
+$("useCode").addEventListener("click", () => {
+  if (!lastAnswer) return;
+  $("code").value = extractCode(lastAnswer);
 });
-
-showProjects();
-runCode();
+$("run").addEventListener("click", () => {
+  $("preview").srcdoc = $("code").value;
+});
+$("download").addEventListener("click", () => {
+  const blob = new Blob([$("code").value], {type:"text/html;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "htmlxt-project.html"; a.click();
+  URL.revokeObjectURL(url);
+});
+$("clearChat").addEventListener("click", () => {
+  lastAnswer = ""; $("reply").textContent = ""; $("prompt").value = ""; $("status").textContent = "آماده";
+});
+$("clearCode").addEventListener("click", () => {
+  $("code").value = ""; $("preview").srcdoc = "";
+});
 </script>
-
 </body>
 </html>
