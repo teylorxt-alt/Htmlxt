@@ -1,38 +1,235 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HtmlXt Code Lab</title>
+<title>Htmlxt - Online Code Editor</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif}
-header{padding:18px;background:#192438;text-align:center}
-h1{margin:0;color:#54d6ff}
-main{padding:15px;max-width:1000px;margin:auto}
-textarea{width:100%;height:260px;background:#080d17;color:#80f0ba;padding:15px;border:1px solid #34445c;border-radius:10px;direction:ltr;text-align:left;font-size:15px}
-button{padding:12px 22px;margin:10px 0;background:#087ee5;color:white;border:0;border-radius:8px;font-size:16px}
-iframe{width:100%;height:350px;background:white;border:0;border-radius:10px}
-h3{color:#54d6ff}
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101827;
+    color: white;
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+header {
+    background: #17243a;
+    padding: 18px;
+    text-align: center;
+    border-bottom: 2px solid #2878ff;
+}
+
+header h1 {
+    margin: 0;
+    color: #55a5ff;
+}
+
+header p {
+    color: #b8c5d8;
+    font-size: 13px;
+}
+
+.container {
+    padding: 15px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.editor {
+    margin-bottom: 18px;
+}
+
+.editor h3 {
+    color: #62aaff;
+    margin-bottom: 8px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 170px;
+    background: #080e19;
+    color: #8dffb0;
+    border: 1px solid #33445e;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: monospace;
+    font-size: 14px;
+    direction: ltr;
+    text-align: left;
+    resize: vertical;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #3994ff;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.run {
+    background: #1677ff;
+    color: white;
+}
+
+.clear {
+    background: #e04747;
+    color: white;
+}
+
+.reset {
+    background: #34445e;
+    color: white;
+}
+
+.preview-title {
+    margin: 20px 0 10px;
+    color: #62aaff;
+}
+
+iframe {
+    width: 100%;
+    height: 350px;
+    background: white;
+    border: 2px solid #33445e;
+    border-radius: 8px;
+}
+
+footer {
+    text-align: center;
+    color: #8292aa;
+    padding: 25px;
+    font-size: 12px;
+}
 </style>
 </head>
+
 <body>
-<header><h1>HtmlXt</h1><p>محیط آزمایش و اجرای کد HTML</p></header>
-<main>
-<h3>ویرایشگر کد</h3>
-<textarea id="code"><h1>Hello HtmlXt!</h1>
-<p>My first HTML test.</p>
-<button onclick="alert('Hello!')">Click me</button></textarea>
-<button onclick="runCode()">اجرای کد ▶</button>
-<h3>نتیجه اجرا</h3>
-<iframe id="preview" sandbox="allow-scripts"></iframe>
-</main>
-<script>
-function runCode(){
-const code=document.getElementById('code').value;
-document.getElementById('preview').srcdoc=code;
+
+<header>
+    <h1>Htmlxt</h1>
+    <p>Online HTML CSS JavaScript Editor</p>
+</header>
+
+<div class="container">
+
+    <div class="editor">
+        <h3>HTML</h3>
+        <textarea id="htmlCode" spellcheck="false"><h1>Hello Htmlxt!</h1>
+<p>Welcome to your online code editor.</p>
+<button onclick="alert('Htmlxt is working!')">Test Button</button></textarea>
+    </div>
+
+    <div class="editor">
+        <h3>CSS</h3>
+        <textarea id="cssCode" spellcheck="false">body {
+    font-family: Arial;
+    text-align: center;
+    padding: 30px;
+    background: #f0f5ff;
 }
+
+h1 {
+    color: #1677ff;
+}
+
+button {
+    padding: 12px 20px;
+    background: #1677ff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+}</textarea>
+    </div>
+
+    <div class="editor">
+        <h3>JavaScript</h3>
+        <textarea id="jsCode" spellcheck="false">console.log("Htmlxt is ready!");</textarea>
+    </div>
+
+    <div class="buttons">
+        <button class="run" onclick="runCode()">▶ اجرای کد</button>
+        <button class="clear" onclick="clearCode()">پاک کردن</button>
+        <button class="reset" onclick="resetCode()">بازنشانی</button>
+    </div>
+
+    <h3 class="preview-title">پیش نمایش خروجی</h3>
+
+    <iframe id="preview" sandbox="allow-scripts"></iframe>
+
+</div>
+
+<footer>
+    Htmlxt Online Editor | Version 1.0
+</footer>
+
+<script>
+const htmlEditor = document.getElementById("htmlCode");
+const cssEditor = document.getElementById("cssCode");
+const jsEditor = document.getElementById("jsCode");
+const preview = document.getElementById("preview");
+
+const originalHTML = htmlEditor.value;
+const originalCSS = cssEditor.value;
+const originalJS = jsEditor.value;
+
+function runCode() {
+    const html = htmlEditor.value;
+    const css = cssEditor.value;
+    const js = jsEditor.value;
+
+    const output = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>${css}</style>
+</head>
+<body>
+${html}
+<script>
+${js.replace(/<\/script/gi, "<\\/script")}
+<\/script>
+</body>
+</html>`;
+
+    preview.srcdoc = output;
+}
+
+function clearCode() {
+    htmlEditor.value = "";
+    cssEditor.value = "";
+    jsEditor.value = "";
+    preview.srcdoc = "";
+}
+
+function resetCode() {
+    htmlEditor.value = originalHTML;
+    cssEditor.value = originalCSS;
+    jsEditor.value = originalJS;
+    runCode();
+}
+
 runCode();
 </script>
+
 </body>
 </html>
